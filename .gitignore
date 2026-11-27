@@ -1,0 +1,10 @@
+# Ignore everything
+/*
+
+# Include source code
+!/src/
+
+# Include gitignore
+!/.gitignore
+
+!/build.gradle

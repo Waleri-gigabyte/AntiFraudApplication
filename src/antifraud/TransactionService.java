@@ -11,7 +11,7 @@ public class TransactionService {
     public TransactionResponse verification(TransactionRequest request){
 
         Long amount = request.amount();
-        if (amount <= 200L){
+        if (amount <= 200){
            return new TransactionResponse(Result.ALLOWED);
         } else if (amount <= 1500) {
             return new TransactionResponse(Result.MANUAL_PROCESSING);

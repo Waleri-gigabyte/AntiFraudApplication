@@ -21,4 +21,10 @@ public class Controller {
     ){
         return ResponseEntity.ok(service.verification(request));
     }
+
+    @PostMapping("/actuator/shutdown")
+    public void shutdown (){
+        shutdown();
+    }
+
 }

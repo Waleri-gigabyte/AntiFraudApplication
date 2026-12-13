@@ -7,6 +7,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     boolean existsByUsername(String username);
+    boolean existsByIdIsNotNull();
 
     long deleteByUsername(String username);
 

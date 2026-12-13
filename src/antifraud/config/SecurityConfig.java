@@ -14,6 +14,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import static antifraud.config.Role.*;
+
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -21,25 +23,30 @@ public class SecurityConfig {
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .httpBasic(Customizer.withDefaults())
-                .csrf(CsrfConfigurer::disable)                           // For modifying requests via Postman
+                .csrf(CsrfConfigurer::disable)
                 .exceptionHandling(handing -> handing
-                        .authenticationEntryPoint(restAuthenticationEntryPoint) // Handles auth error
+                        .authenticationEntryPoint(restAuthenticationEntryPoint)
                 )
-                .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))           // for Postman, the H2 console
-                .authorizeHttpRequests(requests -> requests                     // manage access
-                                .requestMatchers(HttpMethod.POST, "/api/auth/user").permitAll()
-                                .requestMatchers("/actuator/shutdown", "/api/auth/list").permitAll()      // needs to run test
-                                .requestMatchers(HttpMethod.DELETE,"/api/auth/user/{username}").authenticated()
-                                .requestMatchers("/api/antifraud/transaction").authenticated()// other matchers
-                                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(HttpMethod.POST, "/api/auth/user").permitAll()
+                        .requestMatchers(HttpMethod.DELETE,"/api/auth/user/{username}").hasRole(ADMINISTRATOR.name())
+                        .requestMatchers(HttpMethod.GET,"/api/auth/list").hasAnyRole(ADMINISTRATOR.name(), SUPPORT.name())
+                        .requestMatchers(HttpMethod.POST,"/api/antifraud/transaction").hasRole(MERCHANT.name())
+                        .requestMatchers(HttpMethod.PUT, "/api/auth/access").hasRole(ADMINISTRATOR.name())
+                        .requestMatchers(HttpMethod.PUT,"/api/auth/role").hasRole(ADMINISTRATOR.name())
+                        .requestMatchers("/actuator/shutdown" ).permitAll()
+
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        .anyRequest().denyAll()
                 )
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // no session
                 )
-                // other configurations
                 .build();
     }
 

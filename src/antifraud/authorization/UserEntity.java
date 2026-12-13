@@ -1,5 +1,6 @@
 package antifraud.authorization;
 
+import antifraud.config.Role;
 import jakarta.persistence.Entity;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -22,17 +23,28 @@ public class UserEntity {
     private String username;
     @NotBlank
     private String password;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+    @Column(nullable = false)
+    private boolean locked;
+
+    private boolean determineInitialLockStatus(Role role){
+        return role != Role.ADMINISTRATOR;
+    }
 
     public UserEntity(){}
 
     public UserEntity(
             String name,
             String username,
-            String password
+            String password,
+            Role role
     ){
         this.name = name;
         this.username = username;
         this.password = password;
+        this.role = role;
+        this.locked = determineInitialLockStatus(role);
     }
-
 }

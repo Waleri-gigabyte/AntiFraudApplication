@@ -1,11 +1,12 @@
 package antifraud.authorization;
 
-import antifraud.authorization.DTO.UserRequest;
-import antifraud.authorization.DTO.UserResponse;
+import antifraud.authorization.DTO.AccessDto;
+import antifraud.authorization.DTO.DeleteDto;
+import antifraud.authorization.DTO.RoleDto;
+import antifraud.authorization.DTO.UserDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,8 +19,8 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/api/auth/user")
-    public ResponseEntity<UserResponse> addUser (
-            @Valid @RequestBody UserRequest request
+    public ResponseEntity<UserDto.Response> addUser (
+            @Valid @RequestBody UserDto.Request request
     ) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -27,12 +28,26 @@ public class UserController {
     }
 
     @GetMapping("/api/auth/list")
-    public ResponseEntity<List<UserResponse>> getAll (){
+    public ResponseEntity<List<UserDto.Response>> getAll (){
         return ResponseEntity.ok(userService.getAll());
     }
 
+    @PutMapping("/api/auth/access")
+    public ResponseEntity<AccessDto.Response> access(
+            @Valid @RequestBody AccessDto.Request request
+    ){
+        return ResponseEntity.ok(userService.accessChange(request));
+    }
+
+    @PutMapping("/api/auth/role")
+    public ResponseEntity<RoleDto.Response> role(
+            @Valid @RequestBody RoleDto.Request request
+    ){
+        return ResponseEntity.ok(userService.roelChange(request));
+    }
+
     @DeleteMapping("/api/auth/user/{username}")
-    public ResponseEntity<UserService.DeleteResponse> deleteUser(
+    public ResponseEntity<DeleteDto.Response> deleteUser(
             @PathVariable String username
     ){
         return ResponseEntity.ok(userService.deleteUser(username));

@@ -23,7 +23,8 @@ public class CustomUserDetailsService implements UserDetailsService {
         return User.builder()
                 .username(userEntity.getUsername())
                 .password(userEntity.getPassword())
-                .roles("USER")
+                .roles(userEntity.getRole().toString())
+                .accountLocked(userEntity.isLocked())
                 .build();
     }
 }

@@ -1,7 +1,6 @@
 package antifraud.authorization;
 
 import antifraud.authorization.DTO.AccessDto;
-import antifraud.authorization.DTO.DeleteDto;
 import antifraud.authorization.DTO.RoleDto;
 import antifraud.authorization.DTO.UserDto;
 import jakarta.validation.Valid;
@@ -47,7 +46,7 @@ public class UserController {
     }
 
     @DeleteMapping("/api/auth/user/{username}")
-    public ResponseEntity<DeleteDto.Response> deleteUser(
+    public ResponseEntity<UserDto.Delete> deleteUser(
             @PathVariable String username
     ){
         return ResponseEntity.ok(userService.deleteUser(username));

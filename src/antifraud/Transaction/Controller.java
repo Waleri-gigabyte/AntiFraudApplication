@@ -1,7 +1,6 @@
-package antifraud;
+package antifraud.Transaction;
 
-import antifraud.DTO.TransactionRequest;
-import antifraud.DTO.TransactionResponse;
+import antifraud.Transaction.DTO.TranscriptionDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +15,8 @@ public class Controller {
     private final TransactionService service;
 
     @PostMapping("/api/antifraud/transaction")
-    public ResponseEntity<TransactionResponse> postTransaction(
-            @Valid @RequestBody TransactionRequest request
+    public ResponseEntity<TranscriptionDto.Response> postTransaction(
+            @Valid @RequestBody TranscriptionDto.Request request
     ){
         return ResponseEntity.ok(service.verification(request));
     }

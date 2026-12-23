@@ -1,14 +1,11 @@
 package antifraud.authorization;
 
 import antifraud.authorization.DTO.AccessDto;
-import antifraud.authorization.DTO.DeleteDto;
 import antifraud.authorization.DTO.RoleDto;
 import antifraud.authorization.DTO.UserDto;
 import antifraud.config.Role;
 import jakarta.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,12 +69,12 @@ public class UserService {
     }
 
     @Transactional
-    public DeleteDto.Response deleteUser(String username){
+    public UserDto.Delete deleteUser(String username){
         long deleted = userRepository.deleteByUsername(username);
         if (deleted == 0) {
             throw new ResponseStatusException(NOT_FOUND);
         }
-        return new DeleteDto.Response(username, "Deleted successfully!");
+        return new UserDto.Delete(username, "Deleted successfully!");
     }
     @Transactional
     public RoleDto.Response roelChange(RoleDto.Request request){

@@ -18,4 +18,9 @@ public final class UserDto {
             @NotBlank String role
     ) {}
 
+    public record Delete(
+            String username,
+            String status
+    ){}
+
 }

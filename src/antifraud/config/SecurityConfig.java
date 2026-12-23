@@ -36,8 +36,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE,"/api/auth/user/{username}").hasRole(ADMINISTRATOR.name())
                         .requestMatchers(HttpMethod.GET,"/api/auth/list").hasAnyRole(ADMINISTRATOR.name(), SUPPORT.name())
                         .requestMatchers(HttpMethod.POST,"/api/antifraud/transaction").hasRole(MERCHANT.name())
-                        .requestMatchers(HttpMethod.PUT, "/api/auth/access").hasRole(ADMINISTRATOR.name())
-                        .requestMatchers(HttpMethod.PUT,"/api/auth/role").hasRole(ADMINISTRATOR.name())
+                        .requestMatchers(HttpMethod.PUT,
+                                "/api/auth/access",
+                                "/api/auth/role"
+                        ).hasRole(ADMINISTRATOR.name())
+                        .requestMatchers(
+                                "/api/antifraud/suspicious-ip/**",
+                                "/api/antifraud/stolencard/**"
+                        ).hasRole(SUPPORT.name())
                         .requestMatchers("/actuator/shutdown" ).permitAll()
 
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()

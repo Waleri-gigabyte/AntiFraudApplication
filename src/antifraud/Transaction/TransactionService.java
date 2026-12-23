@@ -7,10 +7,14 @@ import antifraud.Transaction.DTO.TranscriptionDto.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
+
+import static java.util.Arrays.stream;
 
 @Service
 @RequiredArgsConstructor
@@ -18,8 +22,9 @@ public class TransactionService {
 
     private final StolenCardRepository stolenCardRepository;
     private final SuspiciousRepository suspiciousRepository;
+    private final TransactionRepository transactionRepository;
 
-    private TranscriptionDto.Result checkAmount(Long amount){
+    private Result checkAmount(Long amount){
         if (amount <= 200){
             return TranscriptionDto.Result.ALLOWED;
         } else if (amount <= 1500) {
@@ -29,35 +34,81 @@ public class TransactionService {
         }
     }
 
-    private TranscriptionDto.Result checkIp(String ip){
+    private Result checkIp(String ip){
         if(suspiciousRepository.existsByIp(ip)) return TranscriptionDto.Result.PROHIBITED;
         return TranscriptionDto.Result.ALLOWED;
     }
 
-    private TranscriptionDto.Result checkCard(String number){
+    private Result checkCard(String number){
         if (stolenCardRepository.existsByNumber(number)) return TranscriptionDto.Result.PROHIBITED;
         return TranscriptionDto.Result.ALLOWED;
     }
 
+    private Result checkUniqueRegion(TranscriptionDto.Request request){
+        LocalDateTime now = request.date();
+        LocalDateTime hourAgo = now.minusHours(1);
+        long count = transactionRepository.countUniqueRegions(
+                request.number(),
+                hourAgo,
+                now,
+                request.region()
+        );
+        if (count == 2) return Result.MANUAL_PROCESSING;
+        if (count > 2) return Result.PROHIBITED;
+        return Result.ALLOWED;
+    }
+
+    private Result checkUniqueIp(TranscriptionDto.Request request){
+        LocalDateTime now = request.date();
+        LocalDateTime hourAgo = now.minusHours(1);
+        long count = transactionRepository.countUniqueIp(
+                request.number(),
+                hourAgo,
+                now,
+                request.ip()
+        );
+        if (count == 2) return Result.MANUAL_PROCESSING;
+        if (count > 2) return Result.PROHIBITED;
+        return Result.ALLOWED;
+    }
+
+    private void saveToRepository(TranscriptionDto.Request request, Result result){
+        Transaction transaction = new Transaction(
+                request.amount(),
+                request.ip(),
+                request.number(),
+                request.region(),
+                request.date(),
+                result
+        );
+        transactionRepository.save(transaction);
+    }
+
     public TranscriptionDto.Response verification(TranscriptionDto.Request request){
-        List<String> info = new ArrayList<>();
-        Result amount = checkAmount(request.amount());
-        Result ip = checkIp(request.ip());
-        Result card = checkCard(request.number());
+        Map<String, Result> checks = Map.of(
+                "amount", checkAmount(request.amount()),
+                "card-number", checkCard(request.number()),
+                "ip", checkIp(request.ip()),
+                "ip-correlation", checkUniqueIp(request),
+                "region-correlation", checkUniqueRegion(request)
+        );
 
-
-        Result result = Stream.of(amount, ip, card)
+        Result result = checks.values().stream()
                 .max(Comparator.comparingInt(Result::getPriority))
                 .orElseThrow();
+
+        saveToRepository(request,result);
 
         if (result == Result.ALLOWED) {
             return new TranscriptionDto.Response(result, "none");
         }
 
-        if (amount == result) info.add("amount");
-        if (ip == result) info.add("ip");
-        if (card == result) info.add("card-number");
-        info.sort(Comparator.naturalOrder());
+        List<String> info = checks.entrySet().stream()
+                .filter(r -> r.getValue() == result)
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
+
 
         return new TranscriptionDto.Response(result, String.join(", ", info));
 

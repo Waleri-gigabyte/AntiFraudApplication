@@ -1,4 +1,4 @@
-package antifraud.Suspiciousip;
+package antifraud.suspiciousIp;
 
 import jakarta.persistence.*;
 import lombok.Getter;

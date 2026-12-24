@@ -1,13 +1,14 @@
-package antifraud.Transaction.DTO;
+package antifraud.transaction.DTO;
 
 import antifraud.validation.ValidCardNumber;
 import antifraud.validation.ValidIp;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public final class TranscriptionDto {
 
@@ -50,4 +51,20 @@ public final class TranscriptionDto {
             String info
     ){}
 
+    public record RequestFeedback(
+            @NotNull Long transactionId,
+            @NotNull Result feedback
+    ){}
+
+    @Builder
+    public record Transaction(
+            Long transactionId,
+            Long amount,
+            String ip,
+            String number,
+            String region,
+            LocalDateTime date,
+            String result,
+            String feedback
+    ){}
 }

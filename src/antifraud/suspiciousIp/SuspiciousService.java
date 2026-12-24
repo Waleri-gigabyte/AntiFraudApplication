@@ -1,7 +1,6 @@
-package antifraud.Suspiciousip;
+package antifraud.suspiciousIp;
 
-import antifraud.Suspiciousip.DTO.SuspiciousDto;
-import antifraud.authorization.DTO.UserDto;
+import antifraud.suspiciousIp.DTO.SuspiciousDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

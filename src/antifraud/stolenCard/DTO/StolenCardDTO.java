@@ -1,4 +1,4 @@
-package antifraud.StolenCard.DTO;
+package antifraud.stolenCard.DTO;
 
 import antifraud.validation.ValidCardNumber;
 import jakarta.validation.constraints.NotBlank;

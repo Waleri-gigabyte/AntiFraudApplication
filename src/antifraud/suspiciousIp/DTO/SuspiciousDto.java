@@ -1,4 +1,4 @@
-package antifraud.Suspiciousip.DTO;
+package antifraud.suspiciousIp.DTO;
 
 import antifraud.validation.ValidIp;
 import jakarta.validation.constraints.NotBlank;

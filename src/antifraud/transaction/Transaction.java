@@ -1,7 +1,7 @@
-package antifraud.Transaction;
+package antifraud.transaction;
 
-import antifraud.Transaction.DTO.TranscriptionDto.Result;
-import antifraud.Transaction.DTO.TranscriptionDto.Region;
+import antifraud.transaction.DTO.TranscriptionDto.Result;
+import antifraud.transaction.DTO.TranscriptionDto.Region;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,6 +31,8 @@ public class Transaction {
     private LocalDateTime date;
     @Enumerated(EnumType.STRING)
     private Result result;
+    @Enumerated(EnumType.STRING)
+    private Result feedback;
 
     public Transaction(
             Long amount,

@@ -1,6 +1,6 @@
-package antifraud.Suspiciousip;
+package antifraud.suspiciousIp;
 
-import antifraud.Suspiciousip.DTO.SuspiciousDto;
+import antifraud.suspiciousIp.DTO.SuspiciousDto;
 import antifraud.validation.ValidIp;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

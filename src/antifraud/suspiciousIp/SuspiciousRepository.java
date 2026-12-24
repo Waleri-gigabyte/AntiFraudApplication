@@ -1,8 +1,6 @@
-package antifraud.Suspiciousip;
+package antifraud.suspiciousIp;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-
-import java.util.Optional;
 
 public interface SuspiciousRepository extends JpaRepository<SuspiciousIp,Long> {
 

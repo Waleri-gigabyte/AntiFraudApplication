@@ -1,4 +1,4 @@
-package antifraud.StolenCard;
+package antifraud.stolenCard;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

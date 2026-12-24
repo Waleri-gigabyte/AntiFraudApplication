@@ -1,6 +1,6 @@
-package antifraud.StolenCard;
+package antifraud.stolenCard;
 
-import antifraud.StolenCard.DTO.StolenCardDTO;
+import antifraud.stolenCard.DTO.StolenCardDTO;
 import antifraud.validation.ValidCardNumber;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

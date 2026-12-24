@@ -1,11 +1,13 @@
-package antifraud.Transaction;
+package antifraud.transaction;
 
-import antifraud.Transaction.DTO.TranscriptionDto.Region;
+import antifraud.transaction.DTO.TranscriptionDto.Region;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
     @Query("""
@@ -35,4 +37,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("end") LocalDateTime end,
             @Param("ip") String ip
     );
+    
+    List<Transaction> findAllByOrderByIdAsc();
+
+    List<Transaction> findAllByNumberOrderByIdAsc(String number);
 }

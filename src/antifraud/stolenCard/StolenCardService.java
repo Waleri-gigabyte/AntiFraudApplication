@@ -1,6 +1,6 @@
-package antifraud.StolenCard;
+package antifraud.stolenCard;
 
-import antifraud.StolenCard.DTO.StolenCardDTO;
+import antifraud.stolenCard.DTO.StolenCardDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

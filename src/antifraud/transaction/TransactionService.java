@@ -1,18 +1,19 @@
-package antifraud.Transaction;
+package antifraud.transaction;
 
-import antifraud.StolenCard.StolenCardRepository;
-import antifraud.Suspiciousip.SuspiciousRepository;
-import antifraud.Transaction.DTO.TranscriptionDto;
-import antifraud.Transaction.DTO.TranscriptionDto.Result;
+import antifraud.stolenCard.StolenCardRepository;
+import antifraud.suspiciousIp.SuspiciousRepository;
+import antifraud.transaction.DTO.TranscriptionDto;
+import antifraud.transaction.DTO.TranscriptionDto.Result;
+import antifraud.transaction.limits.TransactionLimits;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 import static java.util.Arrays.stream;
 
@@ -23,11 +24,12 @@ public class TransactionService {
     private final StolenCardRepository stolenCardRepository;
     private final SuspiciousRepository suspiciousRepository;
     private final TransactionRepository transactionRepository;
+    private final TransactionLimits limits;
 
     private Result checkAmount(Long amount){
-        if (amount <= 200){
+        if (amount <= limits.getCurrentMaxAllowed()){
             return TranscriptionDto.Result.ALLOWED;
-        } else if (amount <= 1500) {
+        } else if (amount <= limits.getCurrentMaxManual()) {
             return TranscriptionDto.Result.MANUAL_PROCESSING;
         } else {
             return TranscriptionDto.Result.PROHIBITED;
@@ -84,6 +86,19 @@ public class TransactionService {
         transactionRepository.save(transaction);
     }
 
+    private TranscriptionDto.Transaction convertToDto(Transaction transaction){
+        return TranscriptionDto.Transaction.builder()
+                .transactionId(transaction.getId())
+                .amount(transaction.getAmount())
+                .ip(transaction.getIp())
+                .number(transaction.getNumber())
+                .region(transaction.getRegion().name())
+                .date(transaction.getDate())
+                .result(transaction.getResult().name())
+                .feedback(transaction.getFeedback() == null ? "" : transaction.getFeedback().name())
+                .build();
+    }
+
     public TranscriptionDto.Response verification(TranscriptionDto.Request request){
         Map<String, Result> checks = Map.of(
                 "amount", checkAmount(request.amount()),
@@ -114,4 +129,20 @@ public class TransactionService {
 
     }
 
+    public List<TranscriptionDto.Transaction> getAllHistory(){
+        List<Transaction> transactions = transactionRepository.findAllByOrderByIdAsc();
+        return transactions.stream()
+                .map(this::convertToDto)
+                .toList();
+    }
+
+    public List<TranscriptionDto.Transaction> getAllHistoryByNumber(String number){
+        List<Transaction> transactions = transactionRepository.findAllByNumberOrderByIdAsc(number);
+        if (transactions.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return transactions.stream()
+                .map(this::convertToDto)
+                .toList();
+    }
 }
